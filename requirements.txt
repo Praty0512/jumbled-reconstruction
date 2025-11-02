@@ -1,9 +1,6 @@
-torch
-torchvision
-opencv-python
 numpy
+opencv-python
 tqdm
-scikit-learn
-moviepy
-faiss-cpu
 scikit-image
+ffmpeg-python
+    

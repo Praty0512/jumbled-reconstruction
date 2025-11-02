@@ -1,3 +1,0 @@
-total:118.94s
-params:TOP_K=12,BEAM=80,EXTEND_K=6
-weights:0.55,0.35,0.1

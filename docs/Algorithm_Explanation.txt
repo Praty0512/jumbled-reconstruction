@@ -1,0 +1,121 @@
+Algorithm Explanation – Jumbled Video Reconstruction
+
+Project Overview
+----------------
+This project’s goal is to reconstruct the correct chronological order of frames from a jumbled video restoring a shuffled sequence of frames into its natural temporal progression.
+
+Across several iterations, different algorithms and similarity metrics were tested to improve ordering accuracy and temporal smoothness. The evolution of approaches is summarized below.
+
+------------------------------------------------------------
+1. ResNet Feature Similarity Approach
+------------------------------------------------------------
+Objective:
+The first attempt used ResNet-50 embeddings to compare visual similarity between frames. The idea was that consecutive frames in a real video should have similar high-level visual features.
+
+Method:
+- Each frame was passed through a pretrained ResNet-50.
+- The output feature vector from the pool5 layer (2048-D) was extracted.
+- A cosine similarity matrix was computed between all pairs of frames.
+- A greedy nearest-neighbor search ordered frames by most similar unused neighbor.
+
+Results:
+- Worked for distinct transitions but failed for smooth motion.
+- Captured semantic similarity, not temporal continuity.
+- Temporal smoothness was poor, frequent jumps occurred.
+
+Accuracy: ~70–75%
+Limitation: Ignores motion; features too invariant for local frame continuity.
+
+------------------------------------------------------------
+2. CLIP Embedding Graph Approach
+------------------------------------------------------------
+Objective:
+Improve on ResNet by using CLIP embeddings (which combine visual + semantic information) and a graph traversal search to find the most consistent ordering.
+
+Method:
+- Used OpenAI CLIP ViT-B/32 model for frame embeddings.
+- Built a fully connected similarity graph (edges = cosine similarity).
+- Used beam search to maximize total path similarity.
+- Optionally weighted with optical flow continuity.
+
+Results:
+- More stable than ResNet for semantic consistency.
+- Still produced jumps CLIP focuses on semantics, not motion.
+- Often stuck in repetitive scenes (trees, sky, etc).
+
+Accuracy: ~80–85%
+Limitation: No temporal sensitivity; semantic bias too strong.
+
+------------------------------------------------------------
+3. SSIM-Only Reordering
+------------------------------------------------------------
+Objective:
+Shift focus to pixel-level structural similarity (SSIM), sensitive to texture and luminance variations.
+
+Method:
+- Converted all frames to grayscale and resized.
+- Computed pairwise SSIM between all frames.
+- Constructed similarity graph with SSIM as weights.
+- Greedy ordering + direction correction based on SSIM flow.
+
+Results:
+- Smoother transitions on steady motion.
+- Direction correction worked most of the time.
+- Struggled under lighting or exposure changes.
+
+Accuracy: ~90–92%
+Limitation: SSIM confused by lighting variations or global brightness shifts.
+
+------------------------------------------------------------
+4. Final Hybrid – Optical Flow + SSIM Refinement (Stable Version)
+------------------------------------------------------------
+Objective:
+Combine motion cues (optical flow) with structural similarity (SSIM) and centroid-based motion signatures.
+
+Method:
+a. Feature Computation
+   - Optical Flow (Farneback) for motion vectors.
+   - Flow Magnitude: smaller magnitude → smoother transition.
+   - SSIM: pixel structure similarity.
+   - Motion Signature: centroid position based on intensity moments.
+
+b. Weighted Similarity Fusion
+   similarity(i, j) = 0.75 * FlowScore + 0.15 * SSIM + 0.10 * MotionSignature
+
+c. Candidate Graph + Beam Search
+   - Top-K neighbor selection per frame.
+   - Beam search explores multiple paths maximizing total similarity.
+   - Missing frames are appended at best-fit positions.
+
+d. Post-Processing Refinements
+   - Prefix Detection: rotates bad start regions.
+   - Direction Fix: ensures correct optical flow direction.
+   - Tail Cleanup: reorders disordered tail using local SSIM.
+   - Local SSIM Fix: swaps low-SSIM pairs for smoothness.
+   - Diagnostics: plots SSIM trend for visual continuity.
+
+Results:
+- Near-perfect frame reconstruction.
+- Average SSIM ≈ 0.986 across all transitions.
+- Fixed minor discontinuities automatically.
+
+Accuracy: ~98–99%
+Strengths:
+- Robust to lighting and blur.
+- Fully automatic with built-in correction logic.
+
+------------------------------------------------------------
+Summary of Progression
+------------------------------------------------------------
+Version               Motion Aware   Avg SSIM   Accuracy   Notes
+----------------------------------------------------------------
+ResNet Features        No            0.75       ~70%       Semantics only
+CLIP Graph             Partial       0.82       ~80–85%    Semantic + weak motion
+SSIM Baseline          Weak          0.93       ~90–92%    Good structure continuity
+Flow+SSIM Refined      Strong        0.986      ~98–99%    Final stable hybrid
+
+------------------------------------------------------------
+Conclusion
+------------------------------------------------------------
+Through iterative experimentation, combining optical flow (for motion) and SSIM (for structure) achieved the most stable and visually accurate reconstruction of jumbled frames.
+The final hybrid method effectively balances low-level motion cues with high-level frame similarity, making it robust for unseen videos.

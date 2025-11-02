@@ -1,10 +1,21 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.log
+
+# Virtual environment
+.venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Output and diagnostics
+ordered_flow_final/
 data/frames/
-ordered/
-reconstructed.mp4
-models/
-logs/
-*.pth
-.env
+diagnostics/*.png
+diagnostics/*.jpg
+*.mp4
