@@ -12,7 +12,7 @@ RESIZE = (160, 90)
 PREFIX_SSIM_THRESHOLD = 0.96
 MAX_PREFIX_TO_CHECK = 12
 TAIL_SSIM_THRESHOLD = 0.80
-TAIL_REGION = 60  # last ~2 seconds if 30 fps
+TAIL_REGION = 60  
 
 
 def load_frames(frames_dir="data/frames"):
@@ -177,7 +177,6 @@ def main():
     if missing:
         print(f"Appending {len(missing)} missing frames at end")
         order+=missing
-    # small final cleanup: fix any single-frame discontinuity at end
     gray = [cv2.cvtColor(cv2.resize(im, RESIZE), cv2.COLOR_BGR2GRAY) for im in imgs]
     worst_idx = None
     worst_ssim = 1.0
@@ -192,10 +191,8 @@ def main():
 
     if worst_idx is not None and worst_ssim < 0.95:
         print(f"→ Fixing last bad transition around index {worst_idx} (SSIM={worst_ssim:.3f})")
-        # move that single frame toward smoother neighbor
         a = order.pop(worst_idx + 1)
         order.append(a)
-        # --- final continuity polish ---
     print("Running final continuity polish...")
     gray = [cv2.cvtColor(cv2.resize(im, RESIZE), cv2.COLOR_BGR2GRAY) for im in imgs]
 
@@ -217,7 +214,7 @@ def main():
         order[i], order[i+1] = order[i+1], order[i]
         s_after = (pair_ssim(a, order[i]) + pair_ssim(order[i], order[i+1])) / 2
         if s_after <= s_before:
-            order[i], order[i+1] = order[i+1], order[i]  # revert swap
+            order[i], order[i+1] = order[i+1], order[i] 
         else:
             improved += 1
 

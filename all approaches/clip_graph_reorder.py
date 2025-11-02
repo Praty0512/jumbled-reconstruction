@@ -1,7 +1,3 @@
-# clip_graph_reorder.py
-# CLIP embeddings + optical flow correlation + beam search + 2-opt
-# Final fixed version (direction + frame integration)
-
 import os, time, cv2, numpy as np, torch
 from tqdm import tqdm
 from sklearn.metrics.pairwise import cosine_similarity
@@ -225,7 +221,6 @@ def main():
     else:
         print("→ Final correction: forward order kept")
 
-    # integrate any missed frames and refine globally
     order = integrate_tail(order, imgs)
     order = global_refine(order, imgs, passes=1)
 

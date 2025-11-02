@@ -1,8 +1,7 @@
-# diagnostics_worst.py — extended version with SSIM stats + graph
 import os, cv2, numpy as np, matplotlib.pyplot as plt
 from skimage.metrics import structural_similarity as ssim
 
-ordered_dir = "ordered_flow_final"  # or your output folder
+ordered_dir = "ordered_flow_final" 
 files = sorted(os.listdir(ordered_dir))
 if not files:
     raise RuntimeError(f"No files found in {ordered_dir}")
@@ -35,13 +34,11 @@ print(f"Start avg (first 30): {start_avg:.4f}")
 print(f"Mid avg (middle third): {mid_avg:.4f}")
 print(f"Tail avg (last 30): {tail_avg:.4f}")
 
-# --- Worst transitions ---
 worst_idx = np.argsort(scores)[:20]
 print("\nWorst 20 transitions (index, ssim) — lower is worse:")
 for i in worst_idx:
     print(f"{i:4d} {scores[i]:.6f} {files[i]} -> {files[i+1]}")
 
-# --- Contact sheet of worst 12 ---
 out_contact = "diagnostics_worst.jpg"
 h, w = 180, 320
 pairs = worst_idx[:12]
@@ -57,7 +54,6 @@ for k, i in enumerate(pairs):
 cv2.imwrite(out_contact, canvas)
 print("Saved contact sheet:", out_contact)
 
-# --- Plot SSIM continuity ---
 plt.figure(figsize=(10, 4))
 plt.plot(scores, label="Frame-to-frame SSIM", color="dodgerblue")
 plt.axhline(y=start_avg, color="green", linestyle="--", label="Start avg")

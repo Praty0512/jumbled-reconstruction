@@ -1,7 +1,3 @@
-# flow_ssim_reorder.py
-# Motion + SSIM based frame reordering (no CLIP)
-# Usage: python flow_ssim_reorder.py
-
 import os, cv2, time, numpy as np
 from tqdm import tqdm
 from skimage.metrics import structural_similarity as ssim
@@ -93,7 +89,6 @@ def local_refine(order, imgs, window=5):
                 best_s = s
                 best = order[j]
         stable_order.append(best)
-    # remove duplicates while preserving order
     seen = set()
     final_order = stable_order  # keep duplicates to preserve full frame count
     print(f"Local refine adjusted {len(order)-len(final_order)} duplicates → smooth start fixed")
@@ -130,7 +125,6 @@ def shift_early_outliers(order, imgs, check_n=15):
         a, b = gray[order[i]], gray[order[i+1]]
         s = ssim(a, b, data_range=b.max() - b.min() + 1e-8)
         sims.append(s)
-    # find low-similarity region at start
     avg_mid = np.mean(sims[5:]) if len(sims) > 10 else np.mean(sims)
     bad_end = 0
     for s in sims:
