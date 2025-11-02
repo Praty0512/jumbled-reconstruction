@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+data/frames/
+ordered/
+reconstructed.mp4
+models/
+logs/
+*.pth
+.env
